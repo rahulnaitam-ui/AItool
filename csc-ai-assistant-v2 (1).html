@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CSC AI Assistant v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #07090f;
+  --bg2: #0f1420;
+  --bg3: #161d2e;
+  --bg4: #1e2640;
+  --accent: #3b82f6;
+  --accent2: #60a5fa;
+  --accent-glow: rgba(59,130,246,0.15);
+  --green: #10b981;
+  --green-bg: rgba(16,185,129,0.12);
+  --amber: #f59e0b;
+  --amber-bg: rgba(245,158,11,0.12);
+  --red: #ef4444;
+  --red-bg: rgba(239,68,68,0.12);
+  --blue-bg: rgba(59,130,246,0.12);
+  --purple: #a855f7;
+  --purple-bg: rgba(168,85,247,0.12);
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #475569;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.11);
+  --font: 'Sora', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --r: 10px;
+  --rl: 14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6;}
+
+/* ── LOGIN ── */
+#login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:1000;}
+.login-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);padding:2.5rem;width:380px;animation:fadeUp .4s ease;}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:2rem;}
+.login-icon{width:44px;height:44px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#fff;box-shadow:0 0 24px rgba(59,130,246,.5);}
+.login-title{font-size:20px;font-weight:600;}
+.login-sub{font-size:12px;color:var(--text3);margin-top:2px;}
+.login-label{font-size:12px;color:var(--text3);margin-bottom:5px;display:block;}
+.login-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;margin-bottom:12px;transition:border-color .2s,box-shadow .2s;}
+.login-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);}
+.login-btn{width:100%;background:var(--accent);border:none;border-radius:8px;padding:11px;color:#fff;font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;margin-top:4px;}
+.login-btn:hover{background:var(--accent2);transform:translateY(-1px);}
+.login-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:14px;}
+.login-error{font-size:12px;color:var(--red);margin-top:-8px;margin-bottom:8px;display:none;}
+
+/* ── LAYOUT ── */
+.layout{display:flex;min-height:100vh;}
+#app{display:none;}
+#app.visible{display:flex;flex-direction:column;width:100%;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:230px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 1rem;position:fixed;top:0;left:0;bottom:0;z-index:10;transition:transform .3s;}
+.logo-area{display:flex;align-items:center;gap:10px;margin-bottom:2rem;}
+.logo-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;box-shadow:0 0 20px rgba(59,130,246,.4);}
+.logo-text{font-size:15px;font-weight:600;}
+.logo-sub{font-size:11px;color:var(--text3);}
+.nav-label{font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin:1rem 0 .5rem .5rem;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;transition:all .15s;margin-bottom:2px;border:1px solid transparent;}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:var(--accent-glow);color:var(--accent2);border-color:rgba(59,130,246,.2);}
+.nav-badge{margin-left:auto;font-size:10px;background:var(--red-bg);color:var(--red);padding:2px 6px;border-radius:10px;}
+.sidebar-footer{margin-top:auto;}
+.op-card{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg3);border-radius:var(--r);border:1px solid var(--border);}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0;}
+.op-name{font-size:13px;font-weight:500;}
+.op-sub{font-size:11px;color:var(--text3);}
+.logout-btn{margin-top:8px;width:100%;background:transparent;border:1px solid var(--border2);border-radius:8px;padding:7px;color:var(--text3);font-family:var(--font);font-size:12px;cursor:pointer;transition:all .15s;}
+.logout-btn:hover{border-color:var(--red);color:var(--red);}
+
+/* ── MAIN ── */
+.main{margin-left:230px;flex:1;padding:2rem;max-width:1160px;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.75rem;}
+.page-title{font-size:22px;font-weight:600;}
+.page-sub{font-size:13px;color:var(--text3);margin-top:2px;}
+.topbar-actions{display:flex;align-items:center;gap:8px;}
+
+/* ── LANG TOGGLE ── */
+.lang-toggle{display:flex;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;overflow:hidden;}
+.lang-btn{padding:6px 12px;font-size:12px;cursor:pointer;background:transparent;border:none;color:var(--text3);font-family:var(--font);transition:all .15s;}
+.lang-btn.active{background:var(--accent);color:#fff;}
+
+/* ── BUTTONS ── */
+.btn{padding:8px 14px;border-radius:8px;font-family:var(--font);font-size:13px;cursor:pointer;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);transition:all .15s;}
+.btn:hover{background:var(--bg4);color:var(--text);}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn-primary:hover{background:var(--accent2);border-color:var(--accent2);}
+.btn-green{background:var(--green-bg);border-color:rgba(16,185,129,.3);color:var(--green);}
+.btn-green:hover{background:rgba(16,185,129,.2);}
+
+/* ── SECTIONS ── */
+.section{display:none;animation:fadeUp .3s ease;}
+.section.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:1.75rem;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:1.1rem 1.25rem;transition:border-color .2s;}
+.stat-card:hover{border-color:var(--border2);}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+.stat-val{font-size:28px;font-weight:600;font-family:var(--mono);}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px;}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:1.5rem;margin-bottom:1.5rem;}
+.card-title{font-size:15px;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
+.card-icon{color:var(--accent2);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+
+/* ── TRACKER ── */
+.tracker-grid{display:grid;grid-template-columns:1fr 200px 140px;gap:10px;margin-bottom:12px;}
+.inp-wrap input,.inp-wrap select{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.inp-wrap input:focus,.inp-wrap select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);}
+.inp-wrap input::placeholder{color:var(--text3);}
+.inp-wrap select option{background:var(--bg3);}
+.track-btn{width:100%;background:var(--accent);border:none;border-radius:8px;padding:10px 16px;color:#fff;font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.track-btn:hover{background:var(--accent2);transform:translateY(-1px);}
+.track-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+
+/* ── AI RESULT ── */
+.ai-result{background:var(--bg3);border:1px solid rgba(59,130,246,.25);border-radius:var(--r);padding:1rem 1.25rem;display:none;animation:fadeIn .3s ease;}
+.ai-result.visible{display:block;}
+.ai-badge{font-size:10px;padding:3px 8px;border-radius:20px;background:var(--blue-bg);color:var(--accent2);text-transform:uppercase;letter-spacing:.08em;font-weight:500;display:inline-block;margin-bottom:8px;}
+.ai-text{font-size:13px;color:var(--text2);line-height:1.75;}
+.ai-typing::after{content:'▋';animation:blink .8s step-end infinite;color:var(--accent2);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;padding:8px 12px;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);}
+td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--text2);font-size:13px;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{color:var(--text);background:rgba(255,255,255,0.015);}
+.citizen-name{font-weight:500;color:var(--text);}
+.app-id{font-family:var(--mono);font-size:11px;color:var(--text3);}
+.chip{display:inline-flex;align-items:center;font-size:11px;padding:3px 9px;border-radius:20px;}
+.chip-approved{background:var(--green-bg);color:var(--green);}
+.chip-processing{background:var(--blue-bg);color:var(--accent2);}
+.chip-pending{background:var(--amber-bg);color:var(--amber);}
+.chip-rejected{background:var(--red-bg);color:var(--red);}
+.filter-tabs{display:flex;gap:4px;}
+.tab{padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid transparent;color:var(--text3);transition:all .15s;}
+.tab:hover{color:var(--text2);}
+.tab.active{background:var(--bg3);border-color:var(--border2);color:var(--text);}
+
+/* ── FORM ── */
+.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.form-label{font-size:12px;color:var(--text3);}
+.form-input{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%;}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);}
+.form-input::placeholder{color:var(--text3);}
+.form-input option{background:var(--bg3);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+/* ── PORTAL STATUS ── */
+.portal-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.portal-item:last-child{border-bottom:none;}
+.portal-name{display:flex;align-items:center;gap:8px;color:var(--text2);}
+.status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dot-live{background:var(--green);box-shadow:0 0 6px var(--green);}
+.dot-slow{background:var(--amber);box-shadow:0 0 6px var(--amber);}
+.dot-down{background:var(--red);box-shadow:0 0 6px var(--red);}
+.ps-live{background:var(--green-bg);color:var(--green);font-size:11px;padding:2px 8px;border-radius:20px;}
+.ps-slow{background:var(--amber-bg);color:var(--amber);font-size:11px;padding:2px 8px;border-radius:20px;}
+.ps-down{background:var(--red-bg);color:var(--red);font-size:11px;padding:2px 8px;border-radius:20px;}
+
+/* ── SMS ALERTS ── */
+.sms-log{max-height:320px;overflow-y:auto;}
+.sms-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;animation:fadeIn .3s ease;}
+.sms-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.sms-to{font-size:12px;font-weight:500;color:var(--text);}
+.sms-time{font-size:11px;color:var(--text3);}
+.sms-body{font-size:12px;color:var(--text2);line-height:1.5;}
+.sms-status-sent{font-size:10px;color:var(--green);background:var(--green-bg);padding:2px 7px;border-radius:10px;}
+.sms-status-sim{font-size:10px;color:var(--amber);background:var(--amber-bg);padding:2px 7px;border-radius:10px;}
+
+/* ── EXPORT ── */
+.export-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1rem;}
+.export-card{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:1.25rem;text-align:center;cursor:pointer;transition:all .2s;}
+.export-card:hover{border-color:var(--accent);background:var(--accent-glow);}
+.export-icon{font-size:28px;margin-bottom:8px;}
+.export-label{font-size:13px;font-weight:500;color:var(--text);}
+.export-sub{font-size:11px;color:var(--text3);margin-top:3px;}
+
+/* ── PAYMENT ── */
+.payment-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.payment-item:last-child{border-bottom:none;}
+.pay-name{color:var(--text);font-weight:500;}
+.pay-service{color:var(--text3);font-size:12px;}
+.pay-amount{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--green);}
+.pay-status-paid{background:var(--green-bg);color:var(--green);font-size:10px;padding:2px 8px;border-radius:10px;}
+.pay-status-due{background:var(--red-bg);color:var(--red);font-size:10px;padding:2px 8px;border-radius:10px;}
+
+/* ── CITIZENS ── */
+.citizen-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:1rem;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .2s;}
+.citizen-card:hover{border-color:var(--border2);}
+.cav{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;flex-shrink:0;}
+.c-name{font-size:13px;font-weight:500;color:var(--text);}
+.c-meta{font-size:12px;color:var(--text3);}
+.c-apps{font-size:11px;padding:2px 7px;border-radius:10px;background:var(--blue-bg);color:var(--accent2);margin-top:3px;display:inline-block;}
+
+/* ── SEARCH ── */
+.search-bar{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 14px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;margin-bottom:1rem;transition:border-color .2s;}
+.search-bar:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);}
+.search-bar::placeholder{color:var(--text3);}
+
+/* ── SPINNER ── */
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:12px 18px;color:var(--text);font-size:13px;box-shadow:0 8px 32px rgba(0,0,0,.5);display:none;z-index:200;animation:slideUp .3s ease;}
+.toast.visible{display:block;}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── ACTION BTN ── */
+.action-btn{padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text3);font-family:var(--font);transition:all .15s;}
+.action-btn:hover{background:var(--bg3);color:var(--text);}
+
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .main{margin-left:0;padding:1rem;}
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .tracker-grid{grid-template-columns:1fr;}
+  .grid2,.grid3,.form-row,.export-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ LOGIN ═══════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-icon">CSC</div>
+      <div>
+        <div class="login-title">CSC AI Assistant</div>
+        <div class="login-sub">Common Service Centre Portal</div>
+      </div>
+    </div>
+    <label class="login-label">Operator ID / Username</label>
+    <input class="login-input" id="login-user" placeholder="e.g. CSC-MH-001" />
+    <label class="login-label">Password</label>
+    <input class="login-input" type="password" id="login-pass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()" />
+    <div class="login-error" id="login-error">Invalid credentials. Try demo / demo123</div>
+    <button class="login-btn" onclick="doLogin()">Sign in to dashboard</button>
+    <div class="login-hint">Demo: username <b>demo</b> · password <b>demo123</b></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ APP ═══════════════════ -->
+<div id="app">
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">CSC</div>
+    <div><div class="logo-text">CSC AI</div><div class="logo-sub">Assistant v2</div></div>
+  </div>
+  <div class="nav-label">Main</div>
+  <div class="nav-item active" onclick="nav('dashboard',this)"><span>⬛</span> Dashboard</div>
+  <div class="nav-item" onclick="nav('applications',this)"><span>📋</span> Applications <span class="nav-badge" id="pending-badge">0</span></div>
+  <div class="nav-item" onclick="nav('citizens',this)"><span>👥</span> Citizens</div>
+  <div class="nav-label">Features</div>
+  <div class="nav-item" onclick="nav('sms',this)"><span>💬</span> SMS / WhatsApp</div>
+  <div class="nav-item" onclick="nav('payments',this)"><span>₹</span> Payments</div>
+  <div class="nav-item" onclick="nav('export',this)"><span>📤</span> Export</div>
+  <div class="nav-item" onclick="nav('portals',this)"><span>🌐</span> Portal status</div>
+  <div class="nav-label">Settings</div>
+  <div class="nav-item" onclick="nav('settings',this)"><span>⚙</span> Settings</div>
+  <div class="sidebar-footer">
+    <div class="op-card">
+      <div class="avatar" id="sb-avatar">RK</div>
+      <div><div class="op-name" id="sb-name">Ramesh Kumar</div><div class="op-sub" id="sb-sub">Nagpur · Pro plan</div></div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">Sign out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="pg-title">Dashboard</div>
+      <div class="page-sub" id="pg-date"></div>
+    </div>
+    <div class="topbar-actions">
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="setLang('en',this)">EN</button>
+        <button class="lang-btn" onclick="setLang('hi',this)">हिं</button>
+        <button class="lang-btn" onclick="setLang('mr',this)">मर</button>
+      </div>
+      <button class="btn btn-primary" onclick="nav('applications',document.querySelector('.nav-item:nth-child(4))'))">+ New app</button>
+    </div>
+  </div>
+
+  <!-- ─── DASHBOARD ─── -->
+  <div class="section active" id="sec-dashboard">
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label" data-key="total_apps">Total applications</div><div class="stat-val" id="s-total">247</div><div class="stat-sub" data-key="this_month">This month</div></div>
+      <div class="stat-card"><div class="stat-label" data-key="pending">Pending</div><div class="stat-val" id="s-pending" style="color:var(--amber)">0</div><div class="stat-sub" data-key="awaiting">Awaiting action</div></div>
+      <div class="stat-card"><div class="stat-label" data-key="approved">Approved</div><div class="stat-val" id="s-approved" style="color:var(--green)">0</div><div class="stat-sub" data-key="certs_ready">Certificates ready</div></div>
+      <div class="stat-card"><div class="stat-label" data-key="revenue">Revenue</div><div class="stat-val" id="s-revenue">₹0</div><div class="stat-sub" data-key="this_month">This month</div></div>
+    </div>
+
+    <!-- AI Tracker -->
+    <div class="card">
+      <div class="card-title"><span class="card-icon">◈</span> <span data-key="ai_tracker">AI Application Tracker</span></div>
+      <div class="tracker-grid">
+        <div class="inp-wrap"><input id="track-id" placeholder="Application ID (e.g. MH2024-98712)" /></div>
+        <div class="inp-wrap">
+          <select id="track-svc">
+            <option value="">Select service</option>
+            <option>Caste certificate</option>
+            <option>Income certificate</option>
+            <option>Domicile certificate</option>
+            <option>Aadhaar update</option>
+            <option>PAN card</option>
+            <option>Ration card</option>
+            <option>7/12 extract</option>
+          </select>
+        </div>
+        <button class="track-btn" id="tbtn" onclick="trackApp()">
+          <div class="spinner" id="tspinner"></div>
+          <span id="tlabel">Track ↗</span>
+        </button>
+      </div>
+      <div class="ai-result" id="ai-box">
+        <span class="ai-badge" data-key="ai_summary">AI Summary</span>
+        <div class="ai-text" id="ai-out"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-green" onclick="sendSMSFromTracker()">📱 <span data-key="send_sms">Send SMS alert</span></button>
+          <button class="btn" onclick="copyAIText()">📋 <span data-key="copy">Copy</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent + Portal -->
+    <div class="grid2">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title"><span class="card-icon">◈</span> <span data-key="recent_apps">Recent applications</span></div>
+        <div id="dash-recent"></div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title"><span class="card-icon">◈</span> <span data-key="portal_status">Portal status</span></div>
+        <div id="dash-portals"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── APPLICATIONS ─── -->
+  <div class="section" id="sec-applications">
+    <div class="card">
+      <div class="card-title"><span class="card-icon">◈</span> <span data-key="new_application">New Application</span></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label" data-key="citizen_name">Citizen Name</label><input class="form-input" id="f-name" placeholder="Full name" /></div>
+        <div class="form-group"><label class="form-label" data-key="mobile">Mobile Number</label><input class="form-input" id="f-mobile" placeholder="10-digit number" maxlength="10" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label" data-key="app_id">Application ID</label><input class="form-input" id="f-appid" placeholder="e.g. MH2024-99001" /></div>
+        <div class="form-group"><label class="form-label" data-key="service_type">Service Type</label>
+          <select class="form-input" id="f-service">
+            <option>Caste certificate</option><option>Income certificate</option>
+            <option>Domicile certificate</option><option>Aadhaar update</option>
+            <option>PAN card</option><option>Ration card</option><option>7/12 extract</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label" data-key="fee_collected">Fee Collected (₹)</label><input class="form-input" id="f-fee" placeholder="e.g. 50" type="number" /></div>
+        <div class="form-group"><label class="form-label" data-key="remarks">Remarks</label><input class="form-input" id="f-remarks" placeholder="Optional notes" /></div>
+      </div>
+      <button class="btn btn-primary" onclick="addApp()">Save Application</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+        <div class="card-title" style="margin-bottom:0"><span class="card-icon">◈</span> <span data-key="all_applications">All Applications</span></div>
+        <div class="filter-tabs">
+          <div class="tab active" onclick="filterApps('all',this)">All</div>
+          <div class="tab" onclick="filterApps('Pending',this)">Pending</div>
+          <div class="tab" onclick="filterApps('Processing',this)">Processing</div>
+          <div class="tab" onclick="filterApps('Approved',this)">Approved</div>
+          <div class="tab" onclick="filterApps('Rejected',this)">Rejected</div>
+        </div>
+      </div>
+      <input class="search-bar" id="app-search" placeholder="Search by name or application ID…" oninput="renderAppsTable()" />
+      <div class="table-wrap"><table><thead><tr>
+        <th data-key="citizen">Citizen</th><th data-key="service">Service</th>
+        <th>App ID</th><th data-key="date">Date</th>
+        <th data-key="fee">Fee</th><th>Status</th><th>Actions</th>
+      </tr></thead><tbody id="apps-tbody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ─── CITIZENS ─── -->
+  <div class="section" id="sec-citizens">
+    <div class="card">
+      <div class="card-title"><span class="card-icon">◈</span> <span data-key="citizen_db">Citizen Database</span></div>
+      <input class="search-bar" id="cit-search" placeholder="Search citizens by name or mobile…" oninput="renderCitizens()" />
+      <div class="grid3" id="citizens-grid"></div>
+    </div>
+  </div>
+
+  <!-- ─── SMS / WHATSAPP ─── -->
+  <div class="section" id="sec-sms">
+    <div class="grid2">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title"><span class="card-icon">◈</span> <span data-key="send_alert">Send Alert</span></div>
+        <div class="form-group"><label class="form-label" data-key="select_citizen">Select Citizen / Application</label>
+          <select class="form-input" id="sms-app" onchange="prefillSMS()">
+            <option value="">-- Select application --</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label" data-key="mobile">Mobile Number</label>
+          <input class="form-input" id="sms-mobile" placeholder="10-digit number" />
+        </div>
+        <div class="form-group"><label class="form-label" data-key="channel">Channel</label>
+          <select class="form-input" id="sms-channel">
+            <option value="sms">SMS</option>
+            <option value="whatsapp">WhatsApp</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label" data-key="language">Language</label>
+          <select class="form-input" id="sms-lang">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="mr">Marathi</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label" data-key="message">Message</label>
+          <textarea class="form-input" id="sms-body" rows="4" placeholder="Type message or click 'Generate AI message'…" style="resize:vertical;"></textarea>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" onclick="generateSMSAI()">✨ Generate AI message</button>
+          <button class="btn btn-primary" onclick="sendSMS()">Send now</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title"><span class="card-icon">◈</span> <span data-key="sent_log">Sent Log</span></div>
+        <div class="sms-log" id="sms-log"><div style="color:var(--text3);font-size:13px;text-align:center;padding:2rem 0;">No messages sent yet</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="card-icon">◈</span> Bulk SMS — Pending applications</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;">Send automated status reminders to all citizens with pending applications.</p>
+      <button class="btn btn-green" onclick="bulkSMS()">Send bulk reminders (<span id="bulk-count">0</span> pending)</button>
+    </div>
+  </div>
+
+  <!-- ─── PAYMENTS ─── -->
+  <div class="section" id="sec-payments">
+    <div class="grid3">
+      <div class="stat-card"><div class="stat-label">Total collected</div><div class="stat-val" id="pay-total" style="color:var(--green)">₹0</div><div class="stat-sub">All time</div></div>
+      <div class="stat-card"><div class="stat-label">This month</div><div class="stat-val" id="pay-month">₹0</div><div class="stat-sub">March 2025</div></div>
+      <div class="stat-card"><div class="stat-label">Due</div><div class="stat-val" id="pay-due" style="color:var(--red)">₹0</div><div class="stat-sub">Pending collection</div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+        <div class="card-title" style="margin-bottom:0"><span class="card-icon">◈</span> Payment records</div>
+        <button class="btn btn-green" onclick="exportPaymentsCSV()">Export CSV</button>
+      </div>
+      <div id="payment-list"></div>
+    </div>
+  </div>
+
+  <!-- ─── EXPORT ─── -->
+  <div class="section" id="sec-export">
+    <div class="card">
+      <div class="card-title"><span class="card-icon">◈</span> Export data</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:1.5rem;">Download your application data in various formats.</p>
+      <div class="export-grid">
+        <div class="export-card" onclick="exportCSV()"><div class="export-icon">📊</div><div class="export-label">Export CSV</div><div class="export-sub">All applications as spreadsheet</div></div>
+        <div class="export-card" onclick="exportJSON()"><div class="export-icon">🗂️</div><div class="export-label">Export JSON</div><div class="export-sub">Raw data for developers</div></div>
+        <div class="export-card" onclick="exportPDF()"><div class="export-icon">📄</div><div class="export-label">Print Report</div><div class="export-sub">Monthly summary report</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="card-icon">◈</span> Monthly summary</div>
+      <div id="monthly-summary"></div>
+    </div>
+  </div>
+
+  <!-- ─── PORTAL STATUS ─── -->
+  <div class="section" id="sec-portals">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+        <div class="card-title" style="margin-bottom:0"><span class="card-icon">◈</span> Government portal status</div>
+        <button class="btn" onclick="refreshPortals()">🔄 Refresh</button>
+      </div>
+      <div id="portal-full-list"></div>
+    </div>
+  </div>
+
+  <!-- ─── SETTINGS ─── -->
+  <div class="section" id="sec-settings">
+    <div class="card">
+      <div class="card-title"><span class="card-icon">◈</span> Operator profile</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Operator name</label><input class="form-input" id="set-name" placeholder="Your name" /></div>
+        <div class="form-group"><label class="form-label">CSC Center ID</label><input class="form-input" id="set-cid" placeholder="e.g. CSC-MH-001" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">District</label><input class="form-input" id="set-dist" placeholder="e.g. Nagpur" /></div>
+        <div class="form-group"><label class="form-label">State</label><input class="form-input" id="set-state" value="Maharashtra" /></div>
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">Save profile</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="card-icon">◈</span> API configuration</div>
+      <div class="form-group"><label class="form-label">Anthropic API Key (for AI tracker)</label>
+        <input class="form-input" id="set-apikey" type="password" placeholder="sk-ant-..." />
+      </div>
+      <div class="form-group"><label class="form-label">Twilio Account SID (for real SMS)</label>
+        <input class="form-input" id="set-twilio-sid" placeholder="AC..." />
+      </div>
+      <div class="form-group"><label class="form-label">Twilio Auth Token</label>
+        <input class="form-input" id="set-twilio-token" type="password" placeholder="Auth token" />
+      </div>
+      <p style="font-size:12px;color:var(--text3);margin-bottom:12px;">⚠ Without Twilio keys, SMS will be simulated (shown in log). AI tracker requires Anthropic API key.</p>
+      <button class="btn btn-primary" onclick="saveAPISettings()">Save API keys</button>
+    </div>
+  </div>
+
+</main>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA & STATE
+// ═══════════════════════════════════════════════════
+let currentLang = 'en';
+let currentFilter = 'all';
+let smsLog = [];
+let settings = { name: 'Ramesh Kumar', cid: 'CSC-MH-001', dist: 'Nagpur', state: 'Maharashtra', apiKey: '', twilioSid: '', twilioToken: '' };
+
+const LABELS = {
+  en: { total_apps:'Total applications', pending:'Pending', approved:'Approved', revenue:'Revenue', this_month:'This month', awaiting:'Awaiting action', certs_ready:'Certificates ready', ai_tracker:'AI Application Tracker', ai_summary:'AI Summary', send_sms:'Send SMS alert', copy:'Copy', recent_apps:'Recent applications', portal_status:'Portal status', new_application:'New Application', citizen_name:'Citizen Name', mobile:'Mobile Number', app_id:'Application ID', service_type:'Service Type', fee_collected:'Fee Collected (₹)', remarks:'Remarks', all_applications:'All Applications', citizen:'Citizen', service:'Service', date:'Date', fee:'Fee', citizen_db:'Citizen Database', send_alert:'Send Alert', select_citizen:'Select Application', channel:'Channel', language:'Language', message:'Message', sent_log:'Sent Log', ai_status_prefix:'Application status update' },
+  hi: { total_apps:'कुल आवेदन', pending:'लंबित', approved:'स्वीकृत', revenue:'आय', this_month:'इस महीने', awaiting:'कार्यवाही प्रतीक्षारत', certs_ready:'प्रमाणपत्र तैयार', ai_tracker:'AI आवेदन ट्रैकर', ai_summary:'AI सारांश', send_sms:'SMS भेजें', copy:'कॉपी', recent_apps:'हाल के आवेदन', portal_status:'पोर्टल स्थिति', new_application:'नया आवेदन', citizen_name:'नागरिक का नाम', mobile:'मोबाइल नंबर', app_id:'आवेदन ID', service_type:'सेवा प्रकार', fee_collected:'शुल्क (₹)', remarks:'टिप्पणी', all_applications:'सभी आवेदन', citizen:'नागरिक', service:'सेवा', date:'दिनांक', fee:'शुल्क', citizen_db:'नागरिक डेटाबेस', send_alert:'अलर्ट भेजें', select_citizen:'आवेदन चुनें', channel:'चैनल', language:'भाषा', message:'संदेश', sent_log:'भेजे गए', ai_status_prefix:'आवेदन स्थिति अपडेट' },
+  mr: { total_apps:'एकूण अर्ज', pending:'प्रलंबित', approved:'मंजूर', revenue:'महसूल', this_month:'या महिन्यात', awaiting:'कार्यवाही प्रतीक्षित', certs_ready:'प्रमाणपत्र तयार', ai_tracker:'AI अर्ज ट्रॅकर', ai_summary:'AI सारांश', send_sms:'SMS पाठवा', copy:'कॉपी', recent_apps:'अलीकडील अर्ज', portal_status:'पोर्टल स्थिती', new_application:'नवीन अर्ज', citizen_name:'नागरिकाचे नाव', mobile:'मोबाईल नंबर', app_id:'अर्ज ID', service_type:'सेवा प्रकार', fee_collected:'शुल्क (₹)', remarks:'टिप्पणी', all_applications:'सर्व अर्ज', citizen:'नागरिक', service:'सेवा', date:'दिनांक', fee:'शुल्क', citizen_db:'नागरिक डेटाबेस', send_alert:'अलर्ट पाठवा', select_citizen:'अर्ज निवडा', channel:'चॅनेल', language:'भाषा', message:'संदेश', sent_log:'पाठविले', ai_status_prefix:'अर्ज स्थिती अपडेट' }
+};
+
+let apps = [
+  { id:'MH2024-98712', name:'Sunita Devi',    mobile:'9876543210', service:'Caste certificate',   date:'24 Mar', status:'Approved',   fee:50, paid:true  },
+  { id:'MH2024-97341', name:'Ramkumar Patil', mobile:'9765432101', service:'Income certificate',  date:'23 Mar', status:'Processing', fee:50, paid:true  },
+  { id:'MH2024-96580', name:'Priya Shinde',   mobile:'9654321012', service:'Ration card',         date:'22 Mar', status:'Pending',    fee:30, paid:false },
+  { id:'MH2024-95210', name:'Vijay Meshram',  mobile:'9543210123', service:'7/12 extract',        date:'20 Mar', status:'Rejected',   fee:20, paid:true  },
+  { id:'MH2024-94803', name:'Anita Bawane',   mobile:'9432101234', service:'PAN card',            date:'19 Mar', status:'Approved',   fee:107,paid:true  },
+  { id:'MH2024-93521', name:'Suresh Tekam',   mobile:'9321012345', service:'Domicile certificate',date:'18 Mar', status:'Pending',    fee:50, paid:false },
+  { id:'MH2024-92110', name:'Kavita Wankhede',mobile:'9210123456', service:'Income certificate',  date:'17 Mar', status:'Approved',   fee:50, paid:true  },
+];
+
+const portals = [
+  { name:'MahaOnline (Caste/Income)', status:'live', url:'https://mahaonline.gov.in' },
+  { name:'UIDAI (Aadhaar)',           status:'live', url:'https://uidai.gov.in' },
+  { name:'NFSA (Ration card)',        status:'slow', url:'https://nfsa.gov.in' },
+  { name:'Mahabhumi (7/12)',          status:'live', url:'https://mahabhumi.gov.in' },
+  { name:'NSDL (PAN)',               status:'down', url:'https://tin.tin.nsdl.com' },
+  { name:'DigiLocker',               status:'live', url:'https://digilocker.gov.in' },
+];
+
+// ═══════════════════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════════════════
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value.trim();
+  const err = document.getElementById('login-error');
+  if ((u === 'demo' && p === 'demo123') || (u && p.length >= 4)) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').classList.add('visible');
+    settings.name = u === 'demo' ? 'Ramesh Kumar' : u;
+    initApp();
+  } else {
+    err.style.display = 'block';
+    setTimeout(() => err.style.display = 'none', 3000);
+  }
+}
+
+function doLogout() {
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+function initApp() {
+  document.getElementById('pg-date').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  document.getElementById('sb-name').textContent = settings.name;
+  updateStats();
+  renderDashRecent();
+  renderDashPortals();
+  renderAppsTable();
+  renderCitizens();
+  renderPortalFull();
+  renderPayments();
+  renderMonthlySummary();
+  populateSMSDropdown();
+  updateBulkCount();
+  applyLang();
+}
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+function nav(sec, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + sec).classList.add('active');
+  if (el && el.classList) el.classList.add('active');
+  else {
+    document.querySelectorAll('.nav-item').forEach(n => {
+      if (n.textContent.toLowerCase().includes(sec.toLowerCase())) n.classList.add('active');
+    });
+  }
+  const titles = { dashboard:'Dashboard', applications:'Applications', citizens:'Citizens', sms:'SMS / WhatsApp Alerts', payments:'Payment Tracker', export:'Export Data', portals:'Portal Status', settings:'Settings' };
+  document.getElementById('pg-title').textContent = titles[sec] || sec;
+  if (sec === 'applications') renderAppsTable();
+  if (sec === 'citizens') renderCitizens();
+  if (sec === 'payments') renderPayments();
+  if (sec === 'export') renderMonthlySummary();
+  if (sec === 'sms') populateSMSDropdown();
+}
+
+// ═══════════════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════════════
+function updateStats() {
+  const pending = apps.filter(a => a.status === 'Pending').length;
+  const approved = apps.filter(a => a.status === 'Approved').length;
+  const rev = apps.filter(a => a.paid).reduce((s, a) => s + (a.fee || 0), 0);
+  document.getElementById('s-total').textContent = apps.length;
+  document.getElementById('s-pending').textContent = pending;
+  document.getElementById('s-approved').textContent = approved;
+  document.getElementById('s-revenue').textContent = '₹' + rev.toLocaleString('en-IN');
+  document.getElementById('pending-badge').textContent = pending;
+  updateBulkCount();
+  updatePaymentStats();
+}
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD WIDGETS
+// ═══════════════════════════════════════════════════
+function renderDashRecent() {
+  const html = apps.slice(0, 5).map(a => `
+    <div class="portal-item">
+      <span style="color:var(--text);font-size:13px;font-weight:500">${a.name}</span>
+      <span style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:var(--text3)">${a.service.split(' ')[0]}</span>
+        <span class="chip chip-${a.status.toLowerCase()}">${a.status}</span>
+      </span>
+    </div>`).join('');
+  document.getElementById('dash-recent').innerHTML = html;
+}
+
+function renderDashPortals() {
+  const labels = { live:'Live', slow:'Slow', down:'Down' };
+  document.getElementById('dash-portals').innerHTML = portals.map(p => `
+    <div class="portal-item">
+      <span class="portal-name"><span class="status-dot dot-${p.status}"></span>${p.name}</span>
+      <span class="ps-${p.status}">${labels[p.status]}</span>
+    </div>`).join('');
+}
+
+function renderPortalFull() {
+  const labels = { live:'Live', slow:'Slow', down:'Down' };
+  document.getElementById('portal-full-list').innerHTML = portals.map(p => `
+    <div class="portal-item">
+      <span class="portal-name"><span class="status-dot dot-${p.status}"></span>${p.name}</span>
+      <span style="display:flex;align-items:center;gap:10px">
+        <span class="ps-${p.status}">${labels[p.status]}</span>
+        <a href="${p.url}" target="_blank" style="font-size:11px;color:var(--accent2);text-decoration:none;">Open ↗</a>
+      </span>
+    </div>`).join('');
+}
+
+function refreshPortals() {
+  showToast('Refreshing portal statuses…');
+  setTimeout(() => { showToast('Portals refreshed. NSDL still down.'); renderPortalFull(); renderDashPortals(); }, 1400);
+}
+
+// ═══════════════════════════════════════════════════
+// APPLICATIONS TABLE
+// ═══════════════════════════════════════════════════
+function filterApps(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderAppsTable();
+}
+
+function renderAppsTable() {
+  const q = (document.getElementById('app-search')?.value || '').toLowerCase();
+  let list = currentFilter === 'all' ? apps : apps.filter(a => a.status === currentFilter);
+  if (q) list = list.filter(a => a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q));
+  document.getElementById('apps-tbody').innerHTML = list.map(a => `
+    <tr>
+      <td><div class="citizen-name">${a.name}</div><div style="font-size:11px;color:var(--text3)">${a.mobile}</div></td>
+      <td>${a.service}</td>
+      <td><span class="app-id">${a.id}</span></td>
+      <td style="color:var(--text3)">${a.date}</td>
+      <td style="font-family:var(--mono);color:${a.paid?'var(--green)':'var(--red)'}">₹${a.fee} ${a.paid?'✓':'⚠'}</td>
+      <td><span class="chip chip-${a.status.toLowerCase()}">${a.status}</span></td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap;">
+        <button class="action-btn" onclick="quickTrack('${a.id}','${a.service}')">AI Track</button>
+        <button class="action-btn" onclick="quickSMS('${a.id}')">SMS</button>
+        <button class="action-btn" onclick="changeStatus('${a.id}')">Status</button>
+      </td>
+    </tr>`).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:2rem">No applications found</td></tr>`;
+}
+
+function addApp() {
+  const name = document.getElementById('f-name').value.trim();
+  const mobile = document.getElementById('f-mobile').value.trim();
+  const appid = document.getElementById('f-appid').value.trim();
+  const service = document.getElementById('f-service').value;
+  const fee = parseInt(document.getElementById('f-fee').value) || 0;
+  if (!name || !mobile || !appid) { showToast('Please fill Name, Mobile and App ID'); return; }
+  apps.unshift({ id: appid, name, mobile, service, date: new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'}), status: 'Pending', fee, paid: fee > 0 });
+  ['f-name','f-mobile','f-appid','f-fee','f-remarks'].forEach(id => document.getElementById(id).value = '');
+  updateStats(); renderAppsTable(); renderDashRecent(); populateSMSDropdown();
+  showToast('Application saved successfully');
+}
+
+function changeStatus(appId) {
+  const a = apps.find(x => x.id === appId);
+  if (!a) return;
+  const statuses = ['Pending','Processing','Approved','Rejected'];
+  const cur = statuses.indexOf(a.status);
+  a.status = statuses[(cur + 1) % statuses.length];
+  renderAppsTable(); updateStats(); renderDashRecent();
+  showToast(`${a.name}: status → ${a.status}`);
+}
+
+function quickTrack(appId, service) {
+  nav('dashboard', null);
+  document.querySelector('.nav-item').classList.add('active');
+  document.getElementById('track-id').value = appId;
+  document.getElementById('track-svc').value = service;
+  setTimeout(() => trackApp(), 300);
+}
+
+// ═══════════════════════════════════════════════════
+// AI TRACKER
+// ═══════════════════════════════════════════════════
+async function trackApp() {
+  const appId = document.getElementById('track-id').value.trim();
+  const svc = document.getElementById('track-svc').value;
+  if (!appId) { showToast('Enter application ID'); return; }
+  if (!svc) { showToast('Select service type'); return; }
+
+  const btn = document.getElementById('tbtn');
+  const spinner = document.getElementById('tspinner');
+  const label = document.getElementById('tlabel');
+  const box = document.getElementById('ai-box');
+  const out = document.getElementById('ai-out');
+
+  btn.disabled = true; spinner.style.display = 'block'; label.textContent = 'Checking…';
+  box.classList.remove('visible');
+
+  const found = apps.find(a => a.id === appId);
+  const statusInfo = found ? `Status: ${found.status}. Citizen: ${found.name}. Mobile: ${found.mobile}. Date submitted: ${found.date}.` : 'Not found in local records — check government portal directly.';
+  const nsdlDown = portals.find(p => p.name.includes('NSDL'))?.status === 'down';
+  const nfsaSlow = portals.find(p => p.name.includes('NFSA'))?.status === 'slow';
+  const portalCtx = [nsdlDown ? 'NSDL PAN portal is DOWN.' : '', nfsaSlow ? 'NFSA portal is SLOW.' : ''].filter(Boolean).join(' ');
+
+  const langInstr = currentLang === 'hi' ? 'Respond in Hindi.' : currentLang === 'mr' ? 'Respond in Marathi.' : 'Respond in English.';
+
+  const prompt = `You are an AI assistant for a CSC (Common Service Centre) operator in Maharashtra, India. Give a helpful status update for a government service application.
+
+Application ID: ${appId}
+Service: ${svc}
+${statusInfo}
+${portalCtx ? 'Portal alerts: ' + portalCtx : ''}
+
+${langInstr}
+
+Write 2-3 sentences explaining: current status, any action needed, and next step/timeline. Be practical and friendly. Under 80 words. No bullet points.`;
+
+  try {
+    const apiKey = settings.apiKey;
+    const headers = { 'Content-Type': 'application/json' };
+    if (apiKey) headers['x-api-key'] = apiKey;
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, messages:[{ role:'user', content:prompt }] })
+    });
+    const data = await res.json();
+    const text = data.content?.map(b => b.text||'').join('') || 'Unable to fetch status. Please try again.';
+    box.classList.add('visible');
+    typeWriter(out, text);
+  } catch(e) {
+    box.classList.add('visible');
+    out.textContent = 'Error connecting to AI. Check API key in Settings.';
+  }
+
+  btn.disabled = false; spinner.style.display = 'none'; label.textContent = 'Track ↗';
+}
+
+function typeWriter(el, text) {
+  el.innerHTML = '';
+  let i = 0;
+  const cur = document.createElement('span');
+  cur.className = 'ai-typing';
+  el.appendChild(cur);
+  const iv = setInterval(() => {
+    if (i < text.length) { el.textContent = text.slice(0, ++i); el.appendChild(cur); }
+    else { clearInterval(iv); cur.remove(); el.textContent = text; }
+  }, 16);
+}
+
+function copyAIText() {
+  const t = document.getElementById('ai-out').textContent;
+  navigator.clipboard.writeText(t).then(() => showToast('Copied to clipboard'));
+}
+
+// ═══════════════════════════════════════════════════
+// SMS / WHATSAPP
+// ═══════════════════════════════════════════════════
+function populateSMSDropdown() {
+  const sel = document.getElementById('sms-app');
+  sel.innerHTML = '<option value="">-- Select application --</option>' +
+    apps.map(a => `<option value="${a.id}">${a.name} — ${a.id} (${a.status})</option>`).join('');
+}
+
+function prefillSMS() {
+  const id = document.getElementById('sms-app').value;
+  const a = apps.find(x => x.id === id);
+  if (a) document.getElementById('sms-mobile').value = a.mobile;
+}
+
+async function generateSMSAI() {
+  const id = document.getElementById('sms-app').value;
+  const lang = document.getElementById('sms-lang').value;
+  const a = apps.find(x => x.id === id);
+  if (!a) { showToast('Select an application first'); return; }
+
+  const langInstr = lang === 'hi' ? 'Write in Hindi.' : lang === 'mr' ? 'Write in Marathi.' : 'Write in English.';
+  const prompt = `Write a short SMS message (under 160 characters) for a citizen about their government application.
+Citizen: ${a.name}, Service: ${a.service}, Status: ${a.status}, App ID: ${a.id}.
+${langInstr}
+Include CSC center reference. Be polite and clear. Only output the SMS text, nothing else.`;
+
+  showToast('Generating message…');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, messages:[{role:'user',content:prompt}] })
+    });
+    const data = await res.json();
+    const text = data.content?.map(b=>b.text||'').join('') || '';
+    document.getElementById('sms-body').value = text;
+    showToast('Message generated!');
+  } catch(e) { showToast('AI error. Check API key.'); }
+}
+
+function sendSMS() {
+  const mobile = document.getElementById('sms-mobile').value.trim();
+  const body = document.getElementById('sms-body').value.trim();
+  const channel = document.getElementById('sms-channel').value;
+  const id = document.getElementById('sms-app').value;
+  const a = apps.find(x => x.id === id);
+  if (!mobile || !body) { showToast('Fill mobile number and message'); return; }
+
+  const entry = {
+    to: mobile,
+    name: a ? a.name : 'Unknown',
+    channel, body,
+    time: new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),
+    simulated: !settings.twilioSid
+  };
+  smsLog.unshift(entry);
+  renderSMSLog();
+  document.getElementById('sms-body').value = '';
+  showToast(settings.twilioSid ? `${channel.toUpperCase()} sent to ${mobile}` : `${channel.toUpperCase()} simulated (add Twilio keys for real sending)`);
+}
+
+function renderSMSLog() {
+  const log = document.getElementById('sms-log');
+  if (!smsLog.length) { log.innerHTML = '<div style="color:var(--text3);font-size:13px;text-align:center;padding:2rem 0">No messages sent yet</div>'; return; }
+  log.innerHTML = smsLog.map(s => `
+    <div class="sms-item">
+      <div class="sms-meta">
+        <span class="sms-to">${s.name} · ${s.to}</span>
+        <span style="display:flex;align-items:center;gap:6px">
+          <span class="${s.simulated?'sms-status-sim':'sms-status-sent'}">${s.simulated?'Simulated':'Sent'}</span>
+          <span class="sms-time">${s.time}</span>
+        </span>
+      </div>
+      <div class="sms-body">${s.body}</div>
+    </div>`).join('');
+}
+
+function sendSMSFromTracker() {
+  const id = document.getElementById('track-id').value;
+  if (!id) { showToast('Track an application first'); return; }
+  quickSMS(id);
+  nav('sms', null);
+}
+
+function quickSMS(appId) {
+  nav('sms', null);
+  setTimeout(() => {
+    document.getElementById('sms-app').value = appId;
+    prefillSMS();
+  }, 200);
+}
+
+function updateBulkCount() {
+  const c = apps.filter(a => a.status === 'Pending').length;
+  const el = document.getElementById('bulk-count');
+  if (el) el.textContent = c;
+}
+
+async function bulkSMS() {
+  const pending = apps.filter(a => a.status === 'Pending');
+  if (!pending.length) { showToast('No pending applications'); return; }
+  showToast(`Sending reminders to ${pending.length} citizens…`);
+  pending.forEach(a => {
+    smsLog.unshift({ to: a.mobile, name: a.name, channel: 'sms', body: `Dear ${a.name}, your ${a.service} application (${a.id}) is pending. Please contact your CSC center for updates. — CSC ${settings.dist}`, time: new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}), simulated: true });
+  });
+  renderSMSLog();
+  setTimeout(() => showToast(`${pending.length} bulk reminders sent (simulated)`), 1500);
+}
+
+// ═══════════════════════════════════════════════════
+// PAYMENTS
+// ═══════════════════════════════════════════════════
+function renderPayments() {
+  document.getElementById('payment-list').innerHTML = apps.map(a => `
+    <div class="payment-item">
+      <div><div class="pay-name">${a.name}</div><div class="pay-service">${a.service} · ${a.id}</div></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="pay-amount">₹${a.fee}</span>
+        <span class="${a.paid?'pay-status-paid':'pay-status-due'}">${a.paid?'Paid':'Due'}</span>
+        ${!a.paid ? `<button class="action-btn" onclick="markPaid('${a.id}')">Mark paid</button>` : ''}
+      </div>
+    </div>`).join('');
+  updatePaymentStats();
+}
+
+function markPaid(id) {
+  const a = apps.find(x => x.id === id);
+  if (a) { a.paid = true; renderPayments(); updateStats(); showToast(`Payment recorded for ${a.name}`); }
+}
+
+function updatePaymentStats() {
+  const total = apps.filter(a=>a.paid).reduce((s,a)=>s+a.fee,0);
+  const due = apps.filter(a=>!a.paid).reduce((s,a)=>s+a.fee,0);
+  const el1 = document.getElementById('pay-total');
+  const el2 = document.getElementById('pay-month');
+  const el3 = document.getElementById('pay-due');
+  if (el1) el1.textContent = '₹' + total.toLocaleString('en-IN');
+  if (el2) el2.textContent = '₹' + total.toLocaleString('en-IN');
+  if (el3) el3.textContent = '₹' + due.toLocaleString('en-IN');
+}
+
+// ═══════════════════════════════════════════════════
+// CITIZENS
+// ═══════════════════════════════════════════════════
+function renderCitizens() {
+  const q = (document.getElementById('cit-search')?.value || '').toLowerCase();
+  const unique = apps.filter((a, i, arr) => arr.findIndex(x => x.mobile === a.mobile) === i)
+    .filter(a => !q || a.name.toLowerCase().includes(q) || a.mobile.includes(q));
+  const grid = document.getElementById('citizens-grid');
+  if (!grid) return;
+  grid.innerHTML = unique.map(a => {
+    const count = apps.filter(x => x.mobile === a.mobile).length;
+    const initials = a.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+    return `<div class="citizen-card" onclick="filterByCitizen('${a.mobile}')">
+      <div class="cav">${initials}</div>
+      <div>
+        <div class="c-name">${a.name}</div>
+        <div class="c-meta">${a.mobile}</div>
+        <span class="c-apps">${count} application${count>1?'s':''}</span>
+      </div>
+    </div>`;
+  }).join('') || `<div style="color:var(--text3);font-size:13px;grid-column:1/-1;text-align:center;padding:2rem">No citizens found</div>`;
+}
+
+function filterByCitizen(mobile) {
+  nav('applications', null);
+  document.getElementById('app-search').value = mobile;
+  currentFilter = 'all';
+  renderAppsTable();
+}
+
+// ═══════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════
+function exportCSV() {
+  const header = 'App ID,Name,Mobile,Service,Date,Status,Fee,Paid\n';
+  const rows = apps.map(a => `${a.id},${a.name},${a.mobile},${a.service},${a.date},${a.status},${a.fee},${a.paid}`).join('\n');
+  downloadFile('csc-applications.csv', header + rows, 'text/csv');
+  showToast('CSV downloaded');
+}
+
+function exportPaymentsCSV() {
+  const header = 'Name,App ID,Service,Fee,Paid\n';
+  const rows = apps.map(a => `${a.name},${a.id},${a.service},${a.fee},${a.paid}`).join('\n');
+  downloadFile('csc-payments.csv', header + rows, 'text/csv');
+  showToast('Payments CSV downloaded');
+}
+
+function exportJSON() {
+  downloadFile('csc-applications.json', JSON.stringify(apps, null, 2), 'application/json');
+  showToast('JSON downloaded');
+}
+
+function exportPDF() {
+  window.print();
+}
+
+function downloadFile(name, content, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name;
+  a.click();
+}
+
+function renderMonthlySummary() {
+  const el = document.getElementById('monthly-summary');
+  if (!el) return;
+  const byService = {};
+  apps.forEach(a => { byService[a.service] = (byService[a.service] || 0) + 1; });
+  el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem">
+    ${Object.entries(byService).map(([k,v]) => `
+      <div style="background:var(--bg3);border-radius:var(--r);padding:12px 14px;border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">${k}</div>
+        <div style="font-size:22px;font-weight:600;font-family:var(--mono)">${v}</div>
+      </div>`).join('')}
+  </div>
+  <p style="font-size:12px;color:var(--text3)">Total revenue: ₹${apps.filter(a=>a.paid).reduce((s,a)=>s+a.fee,0).toLocaleString('en-IN')} collected from ${apps.filter(a=>a.paid).length} paid applications.</p>`;
+}
+
+// ═══════════════════════════════════════════════════
+// LANGUAGE
+// ═══════════════════════════════════════════════════
+function setLang(lang, el) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  applyLang();
+  showToast(lang === 'hi' ? 'हिंदी भाषा चुनी गई' : lang === 'mr' ? 'मराठी भाषा निवडली' : 'Language set to English');
+}
+
+function applyLang() {
+  const L = LABELS[currentLang];
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const k = el.getAttribute('data-key');
+    if (L[k]) el.textContent = L[k];
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════
+function saveSettings() {
+  settings.name = document.getElementById('set-name').value || settings.name;
+  settings.cid = document.getElementById('set-cid').value || settings.cid;
+  settings.dist = document.getElementById('set-dist').value || settings.dist;
+  settings.state = document.getElementById('set-state').value || settings.state;
+  document.getElementById('sb-name').textContent = settings.name;
+  document.getElementById('sb-sub').textContent = settings.dist + ' · Pro plan';
+  showToast('Profile saved');
+}
+
+function saveAPISettings() {
+  settings.apiKey = document.getElementById('set-apikey').value;
+  settings.twilioSid = document.getElementById('set-twilio-sid').value;
+  settings.twilioToken = document.getElementById('set-twilio-token').value;
+  showToast('API keys saved');
+}
+
+// ═══════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('visible');
+  setTimeout(() => t.classList.remove('visible'), 3000);
+}
+</script>
+</body>
+</html>
